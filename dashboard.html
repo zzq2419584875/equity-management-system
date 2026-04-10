@@ -1,0 +1,1808 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>股权关系管理系统 - 仪表盘</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --jlbank-red: #C41E3A;
+            --jlbank-red-dark: #A01830;
+            --jlbank-red-light: #D6455C;
+            --color-white: #FFFFFF;
+            --color-grey-50: #FAFAFA;
+            --color-grey-100: #F5F5F5;
+            --color-grey-200: #E8E8E8;
+            --color-grey-300: #D4D4D4;
+            --color-grey-400: #A3A3A3;
+            --color-grey-500: #737373;
+            --color-grey-600: #525252;
+            --color-grey-700: #404040;
+            --color-grey-800: #262626;
+            --color-grey-900: #171717;
+            --color-success: #059669;
+            --color-warning: #D97706;
+            --color-error: #DC2626;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--color-grey-50);
+            color: var(--color-grey-800);
+        }
+
+        /* 顶部导航 */
+        .header {
+            background: linear-gradient(90deg, var(--jlbank-red) 0%, var(--jlbank-red-dark) 100%);
+            color: var(--color-white);
+            padding: 0 24px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow-md);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .menu-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            transition: all 0.2s;
+        }
+
+        .menu-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--color-white);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--jlbank-red);
+        }
+
+        .logo-text {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 抽屉式菜单 */
+        .sidebar-drawer-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 99;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: all 0.3s;
+        }
+
+        .sidebar-drawer-overlay.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .sidebar-drawer {
+            position: fixed;
+            top: 64px;
+            left: -280px;
+            width: 280px;
+            height: calc(100vh - 64px);
+            background: var(--color-white);
+            border-right: 1px solid var(--color-grey-200);
+            z-index: 101;
+            transition: left 0.3s ease;
+            overflow-y: auto;
+            padding: 20px 0;
+        }
+
+        .sidebar-drawer.active {
+            left: 0;
+        }
+
+        .sidebar-section {
+            margin-bottom: 24px;
+        }
+
+        .sidebar-title {
+            padding: 0 20px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--color-grey-400);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-item {
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--color-grey-600);
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+            text-decoration: none;
+        }
+
+        .sidebar-item:hover {
+            background: var(--color-grey-50);
+            color: var(--color-grey-800);
+        }
+
+        .sidebar-item.active {
+            background: rgba(196, 30, 58, 0.05);
+            color: var(--jlbank-red);
+            border-left-color: var(--jlbank-red);
+        }
+
+        .sidebar-icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* 二级菜单 */
+        .sidebar-item.has-submenu { position: relative; }
+        .sidebar-item.has-submenu::after {
+            content: '▼';
+            font-size: 10px;
+            margin-left: auto;
+            transition: transform 0.2s;
+        }
+        .sidebar-item.has-submenu.expanded::after { transform: rotate(180deg); }
+        .submenu {
+            list-style: none;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            background: var(--color-grey-50);
+        }
+        .submenu.expanded { max-height: 200px; }
+        .submenu-item {
+            padding: 10px 20px 10px 52px;
+            font-size: 13px;
+            color: var(--color-grey-600);
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+            text-decoration: none;
+            display: block;
+        }
+        .submenu-item:hover {
+            background: var(--color-grey-100);
+            color: var(--color-grey-800);
+        }
+        .submenu-item.active {
+            color: var(--jlbank-red);
+            border-left-color: var(--jlbank-red);
+            background: rgba(196, 30, 58, 0.05);
+        }
+
+        /* 主内容区 */
+        .main-container {
+            padding-top: 64px;
+            min-height: 100vh;
+        }
+
+        .content {
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .page-header {
+            margin-bottom: 24px;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--color-grey-900);
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            font-size: 14px;
+            color: var(--color-grey-500);
+        }
+
+        /* 统计卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--color-white);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--color-grey-100);
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--color-grey-500);
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stat-icon.red {
+            background: rgba(196, 30, 58, 0.1);
+            color: var(--jlbank-red);
+        }
+
+        .stat-icon.orange {
+            background: rgba(217, 119, 6, 0.1);
+            color: var(--color-warning);
+        }
+
+        .stat-icon.green {
+            background: rgba(5, 150, 105, 0.1);
+            color: var(--color-success);
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--color-grey-900);
+            margin-bottom: 4px;
+        }
+
+        .stat-change {
+            font-size: 13px;
+            color: var(--color-success);
+        }
+
+        .stat-change.negative {
+            color: var(--color-error);
+        }
+
+        /* 图表区域 */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: var(--color-white);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--color-grey-100);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--color-grey-800);
+        }
+
+        .card-action {
+            font-size: 13px;
+            color: var(--jlbank-red);
+            cursor: pointer;
+        }
+
+        /* 图表模拟 */
+        .chart-container {
+            height: 240px;
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+            padding: 20px 0;
+        }
+
+        .chart-bar {
+            flex: 1;
+            background: linear-gradient(180deg, var(--jlbank-red) 0%, var(--jlbank-red-light) 100%);
+            border-radius: 6px 6px 0 0;
+            min-height: 40px;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .chart-bar:hover {
+            opacity: 0.8;
+        }
+
+        .chart-label {
+            position: absolute;
+            bottom: -24px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            color: var(--color-grey-500);
+        }
+
+        /* 待办事项 */
+        .todo-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: var(--color-grey-50);
+            border-radius: 8px;
+            border-left: 3px solid var(--jlbank-red);
+            cursor: pointer;
+        }
+
+        .todo-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--color-white);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--jlbank-red);
+        }
+
+        .todo-content {
+            flex: 1;
+        }
+
+        .todo-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--color-grey-800);
+            margin-bottom: 2px;
+        }
+
+        .todo-meta {
+            font-size: 12px;
+            color: var(--color-grey-400);
+        }
+
+        .todo-badge {
+            padding: 4px 10px;
+            background: rgba(196, 30, 58, 0.1);
+            color: var(--jlbank-red);
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        /* 表格 */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th {
+            text-align: left;
+            padding: 12px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--color-grey-500);
+            border-bottom: 1px solid var(--color-grey-200);
+            background: var(--color-grey-50);
+        }
+
+        .data-table td {
+            padding: 16px;
+            font-size: 14px;
+            border-bottom: 1px solid var(--color-grey-100);
+        }
+
+        .data-table tr:hover {
+            background: var(--color-grey-50);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-badge.success {
+            background: rgba(5, 150, 105, 0.1);
+            color: var(--color-success);
+        }
+
+        .status-badge.warning {
+            background: rgba(217, 119, 6, 0.1);
+            color: var(--color-warning);
+        }
+
+        .status-badge.pending {
+            background: rgba(59, 130, 246, 0.1);
+            color: #3B82F6;
+        }
+
+        .btn-sm {
+            padding: 6px 14px;
+            font-size: 13px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--jlbank-red);
+            color: var(--color-white);
+        }
+
+        .btn-primary:hover {
+            background: var(--jlbank-red-dark);
+        }
+
+        .btn-secondary {
+            background: var(--color-grey-100);
+            color: var(--color-grey-700);
+        }
+
+        /* 工作台样式 */
+        .workbench-section { display: none; }
+        .workbench-section.active { display: block; }
+        .dashboard-section { display: block; }
+        .dashboard-section.hidden { display: none; }
+
+        /* 快捷操作 */
+        .quick-actions { display: flex; gap: 12px; margin-bottom: 24px; }
+        .quick-btn { flex: 1; padding: 16px; background: var(--color-white); border: 1px solid var(--color-grey-200); border-radius: 8px; text-align: center; cursor: pointer; transition: all 0.2s; }
+        .quick-btn:hover { border-color: var(--jlbank-red); box-shadow: 0 2px 8px rgba(196, 30, 58, 0.1); }
+        .quick-icon { font-size: 24px; margin-bottom: 8px; }
+        .quick-label { font-size: 13px; color: var(--color-grey-700); }
+
+        /* 工作台统计卡片 */
+        .workbench-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 24px; }
+        .workbench-stat-card { background: var(--color-white); border-radius: 12px; padding: 20px; box-shadow: var(--shadow-sm); display: flex; align-items: center; gap: 16px; cursor: pointer; transition: all 0.3s; border: 2px solid transparent; }
+        .workbench-stat-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .workbench-stat-card.active { border-color: var(--jlbank-red); }
+        .workbench-stat-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+        .workbench-stat-icon.todo { background: #fef3f2; color: #dc2626; }
+        .workbench-stat-icon.done { background: #f0fdf4; color: #059669; }
+        .workbench-stat-icon.mine { background: #eff6ff; color: #2563eb; }
+        .workbench-stat-icon.notice { background: #fefce8; color: #ca8a04; }
+        .workbench-stat-content { flex: 1; }
+        .workbench-stat-value { font-size: 28px; font-weight: 700; color: var(--color-grey-900); }
+        .workbench-stat-label { font-size: 14px; color: var(--color-grey-500); margin-top: 4px; }
+
+        /* 标签页 */
+        .tabs-header { display: flex; border-bottom: 1px solid var(--color-grey-200); margin-bottom: 20px; }
+        .tab-item { padding: 16px 24px; cursor: pointer; font-size: 14px; color: var(--color-grey-500); border-bottom: 2px solid transparent; transition: all 0.3s; display: flex; align-items: center; gap: 8px; background: none; border: none; border-bottom: 2px solid transparent; font-family: inherit; }
+        .tab-item:hover { color: var(--color-grey-700); }
+        .tab-item.active { color: var(--jlbank-red); border-bottom-color: var(--jlbank-red); font-weight: 500; }
+        .tab-badge { background: #dc2626; color: white; font-size: 11px; padding: 2px 8px; border-radius: 10px; }
+
+        /* 任务列表 */
+        .task-list { display: flex; flex-direction: column; }
+        .task-item { padding: 20px; border-bottom: 1px solid var(--color-grey-100); display: flex; align-items: flex-start; gap: 16px; cursor: pointer; transition: background 0.2s; }
+        .task-item:hover { background: var(--color-grey-50); }
+        .task-item:last-child { border-bottom: none; }
+        .task-priority { width: 4px; height: 48px; border-radius: 2px; flex-shrink: 0; }
+        .task-priority.high { background: #dc2626; }
+        .task-priority.medium { background: #f59e0b; }
+        .task-priority.low { background: var(--color-grey-400); }
+        .task-content { flex: 1; }
+        .task-header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+        .task-title { font-size: 15px; font-weight: 500; color: var(--color-grey-800); }
+        .task-type { font-size: 12px; padding: 2px 8px; border-radius: 4px; background: var(--color-grey-100); color: var(--color-grey-600); }
+        .task-type.equity { background: #fef3f2; color: #dc2626; }
+        .task-type.shareholder { background: #eff6ff; color: #2563eb; }
+        .task-type.dividend { background: #f0fdf4; color: #059669; }
+        .task-type.meeting { background: #fefce8; color: #ca8a04; }
+        .task-desc { font-size: 13px; color: var(--color-grey-500); margin-bottom: 8px; line-height: 1.5; }
+        .task-meta { display: flex; gap: 16px; font-size: 12px; color: var(--color-grey-400); }
+        .task-actions { display: flex; gap: 8px; }
+
+        /* 审批抽屉 */
+        .drawer-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; opacity: 0; visibility: hidden; transition: all 0.3s; }
+        .drawer-overlay.active { opacity: 1; visibility: visible; }
+        .drawer { position: fixed; top: 0; right: -600px; width: 600px; height: 100%; background: var(--color-white); z-index: 1001; transition: right 0.3s ease; display: flex; flex-direction: column; }
+        .drawer.active { right: 0; }
+        .drawer-header { padding: 20px 24px; border-bottom: 1px solid var(--color-grey-200); display: flex; justify-content: space-between; align-items: center; }
+        .drawer-title { font-size: 18px; font-weight: 600; color: var(--color-grey-800); }
+        .drawer-close { width: 32px; height: 32px; border-radius: 6px; border: none; background: var(--color-grey-100); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--color-grey-500); }
+        .drawer-close:hover { background: var(--color-grey-200); }
+        .drawer-body { flex: 1; overflow-y: auto; padding: 24px; }
+        .drawer-footer { padding: 16px 24px; border-top: 1px solid var(--color-grey-200); display: flex; gap: 12px; justify-content: flex-end; }
+
+        /* 模态框样式 */
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; opacity: 0; visibility: hidden; transition: all 0.3s; display: flex; align-items: center; justify-content: center; }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal { background: var(--color-white); border-radius: 12px; width: 90%; max-width: 800px; max-height: 90vh; display: flex; flex-direction: column; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); transform: scale(0.95); transition: transform 0.3s; }
+        .modal-overlay.active .modal { transform: scale(1); }
+        .modal-header { padding: 20px 24px; border-bottom: 1px solid var(--color-grey-200); display: flex; justify-content: space-between; align-items: center; }
+        .modal-title { font-size: 18px; font-weight: 600; color: var(--color-grey-800); }
+        .modal-close { width: 32px; height: 32px; border-radius: 6px; border: none; background: var(--color-grey-100); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--color-grey-500); }
+        .modal-close:hover { background: var(--color-grey-200); }
+        .modal-body { flex: 1; overflow-y: auto; padding: 24px; max-height: 60vh; }
+        .modal-footer { padding: 16px 24px; border-top: 1px solid var(--color-grey-200); display: flex; gap: 12px; justify-content: flex-end; }
+
+        /* 流程信息 */
+        .process-info { background: var(--color-grey-50); border-radius: 8px; padding: 16px; margin-bottom: 24px; }
+        .process-row { display: flex; margin-bottom: 12px; }
+        .process-row:last-child { margin-bottom: 0; }
+        .process-label { width: 100px; color: var(--color-grey-500); font-size: 14px; }
+        .process-value { flex: 1; color: var(--color-grey-800); font-size: 14px; font-weight: 500; }
+
+        /* 审批操作 */
+        .approval-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+        .action-btn { padding: 12px; border: 2px solid var(--color-grey-200); border-radius: 8px; text-align: center; cursor: pointer; transition: all 0.2s; background: var(--color-white); }
+        .action-btn:hover { border-color: var(--jlbank-red); }
+        .action-btn.active { border-color: var(--jlbank-red); background: rgba(196, 30, 58, 0.05); }
+        .action-btn.approve.active { border-color: #059669; background: #f0fdf4; }
+        .action-btn.reject.active { border-color: #dc2626; background: #fef2f2; }
+        .action-btn.return.active { border-color: #f59e0b; background: #fffbeb; }
+        .action-icon { font-size: 24px; margin-bottom: 8px; }
+        .action-label { font-size: 14px; font-weight: 500; color: var(--color-grey-700); }
+
+        /* 表单 */
+        .form-section { margin-bottom: 24px; }
+        .section-title { font-size: 14px; font-weight: 600; color: var(--color-grey-700); margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--color-grey-200); }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-group.full-width { grid-column: 1 / -1; }
+        .form-label { font-size: 13px; color: var(--color-grey-700); font-weight: 500; }
+        .form-value { padding: 10px 12px; background: var(--color-grey-50); border: 1px solid var(--color-grey-200); border-radius: 6px; font-size: 14px; color: var(--color-grey-800); }
+        .form-textarea { padding: 10px 12px; border: 1px solid var(--color-grey-300); border-radius: 6px; font-size: 14px; resize: vertical; min-height: 100px; font-family: inherit; }
+        .form-textarea:focus { outline: none; border-color: var(--jlbank-red); }
+        
+        select.form-value {
+            padding: 10px 36px 10px 12px;
+            background-color: var(--color-white);
+            color: var(--color-grey-700);
+            cursor: pointer;
+            transition: all 0.2s;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 12px center;
+            background-repeat: no-repeat;
+            background-size: 16px 16px;
+            position: relative;
+        }
+        
+        select.form-value:hover {
+            border-color: var(--color-grey-300);
+        }
+        
+        select.form-value:focus {
+            outline: none;
+            border-color: var(--jlbank-red);
+            box-shadow: 0 0 0 3px rgba(196, 30, 58, 0.1);
+        }
+
+        /* 流程历史 */
+        .timeline { position: relative; padding-left: 24px; }
+        .timeline::before { content: ''; position: absolute; left: 7px; top: 0; bottom: 0; width: 2px; background: var(--color-grey-200); }
+        .timeline-item { position: relative; padding-bottom: 20px; }
+        .timeline-item::before { content: ''; position: absolute; left: -20px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--jlbank-red); border: 2px solid white; box-shadow: 0 0 0 2px var(--jlbank-red); }
+        .timeline-item.completed::before { background: #059669; box-shadow: 0 0 0 2px #059669; }
+        .timeline-item.pending::before { background: #f59e0b; box-shadow: 0 0 0 2px #f59e0b; }
+        .timeline-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+        .timeline-node { font-size: 14px; font-weight: 500; color: var(--color-grey-800); }
+        .timeline-time { font-size: 12px; color: var(--color-grey-400); }
+        .timeline-content { font-size: 13px; color: var(--color-grey-500); }
+        .timeline-user { color: var(--color-grey-700); font-weight: 500; }
+        .timeline-opinion { margin-top: 8px; padding: 8px 12px; background: var(--color-grey-50); border-radius: 6px; font-size: 13px; color: var(--color-grey-700); }
+
+        /* 优化的时间选择器样式 */
+        .date-picker-container {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--color-grey-200);
+        }
+
+        .date-picker-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .date-picker-label {
+            font-size: 13px;
+            color: var(--color-grey-600);
+            font-weight: 500;
+        }
+
+        .date-input-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: white;
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--color-grey-200);
+            transition: all 0.2s;
+        }
+
+        .date-input-group:hover {
+            border-color: var(--jlbank-red);
+            box-shadow: 0 2px 8px rgba(196, 30, 58, 0.1);
+        }
+
+        .date-input-group:focus-within {
+            border-color: var(--jlbank-red);
+            box-shadow: 0 0 0 3px rgba(196, 30, 58, 0.1);
+        }
+
+        .date-input-group svg {
+            color: var(--jlbank-red);
+            flex-shrink: 0;
+        }
+
+        .date-input {
+            border: none;
+            background: transparent;
+            font-size: 14px;
+            color: var(--color-grey-700);
+            outline: none;
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        .date-separator {
+            color: var(--color-grey-400);
+            font-size: 13px;
+        }
+
+        .date-picker-btn {
+            padding: 10px 24px;
+            background: var(--jlbank-red);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .date-picker-btn:hover {
+            background: var(--jlbank-red-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(196, 30, 58, 0.3);
+        }
+
+        /* 响应式 */
+        @media (max-width: 1200px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .workbench-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+    <script src="components/date-picker.js"></script>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <header class="header">
+        <div class="header-left">
+            <button class="menu-btn" onclick="toggleSidebar()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+            <div class="logo">
+                <div class="logo-icon">JL</div>
+                <div class="logo-text">股权关系管理系统</div>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="user-info">
+                <span>张经理</span>
+                <div class="user-avatar">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 抽屉式菜单遮罩 -->
+    <div class="sidebar-drawer-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+    <!-- 抽屉式菜单 -->
+    <aside class="sidebar-drawer" id="sidebarDrawer">
+        <div class="sidebar-section">
+            <div class="sidebar-title">主要功能</div>
+            <ul class="sidebar-menu">
+                <li style="list-style: none;">
+                    <a href="#" class="sidebar-item has-submenu expanded" onclick="toggleSubmenu(event)">
+                        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="14" width="7" height="7"></rect>
+                            <rect x="3" y="14" width="7" height="7"></rect>
+                        </svg>
+                        仪表盘
+                    </a>
+                    <ul class="submenu expanded" id="dashboardSubmenu">
+                        <a href="#" class="submenu-item active" onclick="showDashboard(); return false;">概览</a>
+                        <a href="#" class="submenu-item" onclick="showWorkbench(); return false;">工作台</a>
+                    </ul>
+                </li>
+                <a href="shareholders.html" class="sidebar-item" onclick="closeSidebarOnNavigate()">
+                    <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    股东信息
+                </a>
+                <a href="equity-ledger.html" class="sidebar-item" onclick="closeSidebarOnNavigate()">
+                    <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                        <line x1="8" y1="21" x2="16" y2="21"></line>
+                        <line x1="12" y1="17" x2="12" y2="21"></line>
+                    </svg>
+                    股权台账
+                </a>
+                <a href="meetings.html" class="sidebar-item" onclick="closeSidebarOnNavigate()">
+                    <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                    </svg>
+                    会议决议
+                </a>
+                <a href="dividends.html" class="sidebar-item" onclick="closeSidebarOnNavigate()">
+                    <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="1" x2="12" y2="23"></line>
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                    </svg>
+                    分红管理
+                </a>
+                <a href="institutions.html" class="sidebar-item" onclick="closeSidebarOnNavigate()">
+                    <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                    </svg>
+                    机构信息
+                </a>
+            </ul>
+        </div>
+        <div class="sidebar-section">
+            <div class="sidebar-title">系统管理</div>
+            <ul class="sidebar-menu">
+                <a href="settings.html" class="sidebar-item" onclick="closeSidebarOnNavigate()">
+                    <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                    系统设置
+                </a>
+                <a href="permissions.html" class="sidebar-item" onclick="closeSidebarOnNavigate()">
+                    <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    </svg>
+                    权限管理
+                </a>
+                <a href="workflows.html" class="sidebar-item" onclick="closeSidebarOnNavigate()">
+                    <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                    流程管理
+                </a>
+            </ul>
+        </div>
+    </aside>
+
+    <!-- 主体布局 -->
+    <div class="main-container">
+        <!-- 主内容区 -->
+        <main class="content">
+            <!-- 仪表盘区域 -->
+            <div id="dashboardSection" class="dashboard-section">
+                <!-- 页面标题 -->
+                <div class="page-header">
+                    <h1 class="page-title">仪表盘</h1>
+                    <p class="page-subtitle">欢迎回来，张经理。今日有 3 项待办事项需要处理。</p>
+                </div>
+
+                <!-- 统计卡片 - 3列布局 -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-label">股东总数</span>
+                            <div class="stat-icon red">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="9" cy="7" r="4"></circle>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="stat-value">128</div>
+                        <div class="stat-change">+12 本月新增</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-label">待办事项</span>
+                            <div class="stat-icon orange">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                    <polyline points="14 2 14 8 20 8"></polyline>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="stat-value">6</div>
+                        <div class="stat-change">待处理</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-label">年度分红</span>
+                            <div class="stat-icon green">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                                    <polyline points="17 6 23 6 23 12"></polyline>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="stat-value">8,600万</div>
+                        <div class="stat-change">+8% 同比上年</div>
+                    </div>
+                </div>
+
+                <!-- 图表和待办 -->
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">股权变动趋势</h3>
+                            <span class="card-action" onclick="showEquityDetail()">查看详情 →</span>
+                        </div>
+                        <div class="chart-container">
+                            <div class="chart-bar" style="height: 60%">
+                                <span class="chart-label">1月</span>
+                            </div>
+                            <div class="chart-bar" style="height: 80%">
+                                <span class="chart-label">2月</span>
+                            </div>
+                            <div class="chart-bar" style="height: 45%">
+                                <span class="chart-label">3月</span>
+                            </div>
+                            <div class="chart-bar" style="height: 90%">
+                                <span class="chart-label">4月</span>
+                            </div>
+                            <div class="chart-bar" style="height: 70%">
+                                <span class="chart-label">5月</span>
+                            </div>
+                            <div class="chart-bar" style="height: 85%">
+                                <span class="chart-label">6月</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">待办事项</h3>
+                            <span class="card-action" onclick="showAllTodos()">查看全部 →</span>
+                        </div>
+                        <div class="todo-list">
+                            <div class="todo-item" onclick="showTodoDetail('2024年度股东会会议通知', '需要准备2024年度股东会的会议通知，包括会议时间、地点、议程等内容', '2024-03-15')">
+                                <div class="todo-icon">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <polyline points="12 6 12 12 16 14"></polyline>
+                                    </svg>
+                                </div>
+                                <div class="todo-content">
+                                    <div class="todo-title">2024年度股东会会议通知</div>
+                                    <div class="todo-meta">截止日期：2024-03-15</div>
+                                </div>
+                                <span class="todo-badge">紧急</span>
+                            </div>
+                            <div class="todo-item" onclick="showTodoDetail('第一季度分红方案审批', '审核第一季度分红方案，包括分红比例、分红金额、股权登记日等', '2024-03-20')">
+                                <div class="todo-icon">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                                    </svg>
+                                </div>
+                                <div class="todo-content">
+                                    <div class="todo-title">第一季度分红方案审批</div>
+                                    <div class="todo-meta">截止日期：2024-03-20</div>
+                                </div>
+                                <span class="todo-badge">待审批</span>
+                            </div>
+                            <div class="todo-item" onclick="showTodoDetail('股东信息变更审核', '审核股东信息变更申请，包括法定代表人、注册地址、联系方式等变更', '待审核：3条记录')">
+                                <div class="todo-icon">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                        <polyline points="14 2 14 8 20 8"></polyline>
+                                    </svg>
+                                </div>
+                                <div class="todo-content">
+                                    <div class="todo-title">股东信息变更审核</div>
+                                    <div class="todo-meta">待审核：3条记录</div>
+                                </div>
+                                <span class="todo-badge">待处理</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 最近股权变动 -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">最近股权变动</h3>
+                        <span class="card-action" onclick="location.href='equity-ledger.html'">查看全部 →</span>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>变动日期</th>
+                                    <th>股东名称</th>
+                                    <th>变动类型</th>
+                                    <th>变动数量（股）</th>
+                                    <th>变动后持股比例</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>2024-03-01</td>
+                                    <td>吉林省金融控股集团股份有限公司</td>
+                                    <td>增资</td>
+                                    <td>+500万</td>
+                                    <td>25.00%</td>
+                                    <td><span class="status-badge success">已完成</span></td>
+                                    <td><button class="btn-sm btn-primary">查看</button></td>
+                                </tr>
+                                <tr>
+                                    <td>2024-02-28</td>
+                                    <td>长春市城市发展投资控股（集团）有限公司</td>
+                                    <td>股权转让</td>
+                                    <td>-200万</td>
+                                    <td>15.50%</td>
+                                    <td><span class="status-badge pending">审批中</span></td>
+                                    <td><button class="btn-sm btn-primary">处理</button></td>
+                                </tr>
+                                <tr>
+                                    <td>2024-02-25</td>
+                                    <td>吉林敖东药业集团股份有限公司</td>
+                                    <td>增资</td>
+                                    <td>+300万</td>
+                                    <td>12.80%</td>
+                                    <td><span class="status-badge warning">待确认</span></td>
+                                    <td><button class="btn-sm btn-primary">确认</button></td>
+                                </tr>
+                                <tr>
+                                    <td>2024-02-20</td>
+                                    <td>吉林省投资集团有限公司</td>
+                                    <td>股权回购</td>
+                                    <td>-150万</td>
+                                    <td>8.20%</td>
+                                    <td><span class="status-badge success">已完成</span></td>
+                                    <td><button class="btn-sm btn-primary">查看</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div><!-- 仪表盘区域结束 -->
+
+            <!-- 工作台区域 -->
+            <div id="workbenchSection" class="workbench-section">
+                <!-- 页面标题 -->
+                <div class="page-header">
+                    <h1 class="page-title">工作台</h1>
+                    <p class="page-subtitle">处理您的待办事项和审批流程</p>
+                </div>
+
+                <!-- 快捷操作 -->
+                <div class="quick-actions">
+                    <div class="quick-btn" onclick="location.href='shareholders.html?action=change'">
+                        <div class="quick-icon">📝</div>
+                        <div class="quick-label">发起申请</div>
+                    </div>
+                    <div class="quick-btn" onclick="location.href='shareholders.html'">
+                        <div class="quick-icon">👥</div>
+                        <div class="quick-label">股东查询</div>
+                    </div>
+                    <div class="quick-btn" onclick="location.href='equity-ledger.html'">
+                        <div class="quick-icon">📊</div>
+                        <div class="quick-label">股权查询</div>
+                    </div>
+                    <div class="quick-btn" onclick="showNoticeModal()">
+                        <div class="quick-icon">📢</div>
+                        <div class="quick-label">通知公告</div>
+                    </div>
+                </div>
+
+                <!-- 统计卡片 -->
+                <div class="workbench-stats">
+                    <div class="workbench-stat-card active" onclick="switchWorkbenchTab('todo')">
+                        <div class="workbench-stat-icon todo">⏳</div>
+                        <div class="workbench-stat-content">
+                            <div class="workbench-stat-value">12</div>
+                            <div class="workbench-stat-label">待办事项</div>
+                        </div>
+                    </div>
+                    <div class="workbench-stat-card" onclick="switchWorkbenchTab('done')">
+                        <div class="workbench-stat-icon done">✓</div>
+                        <div class="workbench-stat-content">
+                            <div class="workbench-stat-value">48</div>
+                            <div class="workbench-stat-label">已办事项</div>
+                        </div>
+                    </div>
+                    <div class="workbench-stat-card" onclick="switchWorkbenchTab('mine')">
+                        <div class="workbench-stat-icon mine">📋</div>
+                        <div class="workbench-stat-content">
+                            <div class="workbench-stat-value">6</div>
+                            <div class="workbench-stat-label">我发起的</div>
+                        </div>
+                    </div>
+                    <div class="workbench-stat-card" onclick="showNoticeModal()">
+                        <div class="workbench-stat-icon notice">🔔</div>
+                        <div class="workbench-stat-content">
+                            <div class="workbench-stat-value">3</div>
+                            <div class="workbench-stat-label">通知公告</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 标签页 -->
+                <div class="tabs-header">
+                    <button class="tab-item active" data-tab="todo" onclick="switchWorkbenchTab('todo')">
+                        待办事项
+                        <span class="tab-badge">12</span>
+                    </button>
+                    <button class="tab-item" data-tab="done" onclick="switchWorkbenchTab('done')">
+                        已办事项
+                    </button>
+                    <button class="tab-item" data-tab="mine" onclick="switchWorkbenchTab('mine')">
+                        我发起的
+                    </button>
+                    <button class="tab-item" data-tab="cc" onclick="switchWorkbenchTab('cc')">
+                        抄送我的
+                    </button>
+                </div>
+
+                <!-- 任务列表 -->
+                <div class="card">
+                    <div class="task-list" id="workbenchTaskList">
+                        <!-- 待办任务 -->
+                        <div class="task-item" onclick="showApprovalDrawer('WF20240301001')">
+                            <div class="task-priority high"></div>
+                            <div class="task-content">
+                                <div class="task-header">
+                                    <span class="task-title">股权转让审批 - 长春市投资有限公司</span>
+                                    <span class="task-type equity">股权变更</span>
+                                </div>
+                                <div class="task-desc">转让方：长春市投资有限公司 → 受让方：吉林省金融控股集团，转让数量：500万股，转让单价：3.50元/股</div>
+                                <div class="task-meta">
+                                    <span>📋 流程编号：WF20240301001</span>
+                                    <span>👤 发起人：王小红</span>
+                                    <span>📅 到达时间：2024-03-01 09:30</span>
+                                    <span>⏰ 剩余：2小时</span>
+                                </div>
+                            </div>
+                            <div class="task-actions">
+                                <button class="btn-sm btn-primary" onclick="event.stopPropagation();showApprovalDrawer('WF20240301001')">去处理</button>
+                            </div>
+                        </div>
+
+                        <div class="task-item" onclick="showApprovalDrawer('WF20240301002')">
+                            <div class="task-priority medium"></div>
+                            <div class="task-content">
+                                <div class="task-header">
+                                    <span class="task-title">股东信息变更审批 - 长春一汽集团</span>
+                                    <span class="task-type shareholder">股东变更</span>
+                                </div>
+                                <div class="task-desc">变更内容：法定代表人、注册地址、联系电话变更，需审核相关证明文件</div>
+                                <div class="task-meta">
+                                    <span>📋 流程编号：WF20240301002</span>
+                                    <span>👤 发起人：李大明</span>
+                                    <span>📅 到达时间：2024-03-01 10:15</span>
+                                    <span>⏰ 剩余：1天</span>
+                                </div>
+                            </div>
+                            <div class="task-actions">
+                                <button class="btn-sm btn-primary" onclick="event.stopPropagation();showApprovalDrawer('WF20240301002')">去处理</button>
+                            </div>
+                        </div>
+
+                        <div class="task-item" onclick="showApprovalDrawer('WF20240301003')">
+                            <div class="task-priority high"></div>
+                            <div class="task-content">
+                                <div class="task-header">
+                                    <span class="task-title">2023年度分红方案审批</span>
+                                    <span class="task-type dividend">分红管理</span>
+                                </div>
+                                <div class="task-desc">分红年度：2023年，分红总额：1.25亿元，分红方式：现金分红，股权登记日：2024-03-15</div>
+                                <div class="task-meta">
+                                    <span>📋 流程编号：WF20240301003</span>
+                                    <span>👤 发起人：财务部门</span>
+                                    <span>📅 到达时间：2024-03-01 08:00</span>
+                                    <span>⏰ 剩余：4小时</span>
+                                </div>
+                            </div>
+                            <div class="task-actions">
+                                <button class="btn-sm btn-primary" onclick="event.stopPropagation();showApprovalDrawer('WF20240301003')">去处理</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div><!-- 工作台区域结束 -->
+        </main>
+    </div>
+
+    <!-- 审批抽屉 -->
+    <div class="drawer-overlay" id="approvalOverlay" onclick="closeApprovalDrawer()"></div>
+    <div class="drawer" id="approvalDrawer">
+        <div class="drawer-header">
+            <h3 class="drawer-title">流程审批</h3>
+            <button class="drawer-close" onclick="closeApprovalDrawer()">×</button>
+        </div>
+        <div class="drawer-body">
+            <!-- 流程信息 -->
+            <div class="process-info">
+                <div class="process-row">
+                    <span class="process-label">流程编号：</span>
+                    <span class="process-value" id="processId">WF20240301001</span>
+                </div>
+                <div class="process-row">
+                    <span class="process-label">流程标题：</span>
+                    <span class="process-value" id="processTitle">股权转让审批</span>
+                </div>
+                <div class="process-row">
+                    <span class="process-label">当前节点：</span>
+                    <span class="process-value" style="color: #C41E3A;">部门经理审批</span>
+                </div>
+                <div class="process-row">
+                    <span class="process-label">发起人：</span>
+                    <span class="process-value">王小红</span>
+                </div>
+                <div class="process-row">
+                    <span class="process-label">发起时间：</span>
+                    <span class="process-value">2024-03-01 09:00</span>
+                </div>
+            </div>
+
+            <!-- 申请详情 -->
+            <div class="form-section">
+                <h4 class="section-title">申请详情</h4>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">转让方</label>
+                        <div class="form-value">长春市投资有限公司</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">受让方</label>
+                        <div class="form-value">吉林省金融控股集团</div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">转让数量（万股）</label>
+                        <div class="form-value">500</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">转让单价（元/股）</label>
+                        <div class="form-value">3.50</div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group full-width">
+                        <label class="form-label">转让原因</label>
+                        <div class="form-value">战略调整，优化投资组合结构</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 审批操作 -->
+            <div class="form-section">
+                <h4 class="section-title">审批操作</h4>
+                <div class="approval-actions">
+                    <div class="action-btn approve" onclick="selectAction('approve')">
+                        <div class="action-icon">✓</div>
+                        <div class="action-label">同意</div>
+                    </div>
+                    <div class="action-btn reject" onclick="selectAction('reject')">
+                        <div class="action-icon">✗</div>
+                        <div class="action-label">驳回</div>
+                    </div>
+                    <div class="action-btn return" onclick="selectAction('return')">
+                        <div class="action-icon">↩</div>
+                        <div class="action-label">退回</div>
+                    </div>
+                </div>
+
+                <div class="form-group full-width">
+                    <label class="form-label">审批意见 <span style="color: #dc2626;">*</span></label>
+                    <textarea class="form-textarea" placeholder="请输入审批意见..."></textarea>
+                </div>
+
+                <!-- 会签人员选择 -->
+                <div class="form-group full-width" id="counterSignGroup" style="display: none;">
+                    <label class="form-label">会签人员（多人同时审批）</label>
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px;">
+                        <label style="display: flex; align-items: center; gap: 6px; padding: 8px 12px; background: var(--color-grey-50); border-radius: 6px; cursor: pointer;">
+                            <input type="checkbox" checked> 李总（分管行长）
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 6px; padding: 8px 12px; background: var(--color-grey-50); border-radius: 6px; cursor: pointer;">
+                            <input type="checkbox"> 张总（行长）
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 6px; padding: 8px 12px; background: var(--color-grey-50); border-radius: 6px; cursor: pointer;">
+                            <input type="checkbox"> 王总（董事长）
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group full-width" id="nextApproverGroup" style="display: none;">
+                    <label class="form-label">下一审批人</label>
+                    <select class="form-value" style="width: 100%; cursor: pointer;">
+                        <option>请选择下一审批人</option>
+                        <option>李总（分管行长）</option>
+                        <option>张总（行长）</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 流程历史 -->
+            <div class="form-section">
+                <h4 class="section-title">审批历史</h4>
+                <div class="timeline">
+                    <div class="timeline-item completed">
+                        <div class="timeline-header">
+                            <span class="timeline-node">流程发起</span>
+                            <span class="timeline-time">2024-03-01 09:00</span>
+                        </div>
+                        <div class="timeline-content">
+                            <span class="timeline-user">王小红</span> 提交了股权转让申请
+                        </div>
+                    </div>
+                    <div class="timeline-item completed">
+                        <div class="timeline-header">
+                            <span class="timeline-node">经办人审核</span>
+                            <span class="timeline-time">2024-03-01 09:15</span>
+                        </div>
+                        <div class="timeline-content">
+                            <span class="timeline-user">李小明</span> 审核通过
+                        </div>
+                        <div class="timeline-opinion">材料齐全，符合转让条件，建议提交部门经理审批。</div>
+                    </div>
+                    <div class="timeline-item pending">
+                        <div class="timeline-header">
+                            <span class="timeline-node">部门经理审批</span>
+                            <span class="timeline-time">进行中</span>
+                        </div>
+                        <div class="timeline-content">
+                            等待 <span class="timeline-user">张经理</span> 审批
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-header">
+                            <span class="timeline-node">分管行长审批</span>
+                            <span class="timeline-time">待处理</span>
+                        </div>
+                        <div class="timeline-content">等待审批</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="drawer-footer">
+            <button class="btn-sm btn-secondary" onclick="closeApprovalDrawer()">取消</button>
+            <button class="btn-sm btn-primary" onclick="submitApproval()">提交审批</button>
+        </div>
+    </div>
+
+    <!-- 详情模态框 -->
+    <div class="modal-overlay" id="detailModalOverlay" onclick="closeDetailModal()">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 class="modal-title" id="detailModalTitle">详情</h3>
+                <button class="modal-close" onclick="closeDetailModal()">×</button>
+            </div>
+            <div class="modal-body" id="detailModalBody">
+                <!-- 动态内容 -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn-sm btn-secondary" onclick="closeDetailModal()">关闭</button>
+                <button class="btn-sm btn-primary" onclick="closeDetailModal()">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 切换抽屉式菜单（汉堡按钮点击）
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebarDrawer');
+            const overlay = document.getElementById('sidebarOverlay');
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        // 关闭侧边栏（用于遮罩层点击和菜单项点击）
+        function closeSidebar() {
+            const sidebar = document.getElementById('sidebarDrawer');
+            const overlay = document.getElementById('sidebarOverlay');
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+        }
+
+        // 切换子菜单展开/收起
+        function toggleSubmenu(e) {
+            e.preventDefault();
+            const submenu = document.getElementById('dashboardSubmenu');
+            const parent = e.currentTarget;
+            submenu.classList.toggle('expanded');
+            parent.classList.toggle('expanded');
+        }
+
+        // 显示仪表盘概览
+        function showDashboard() {
+            document.getElementById('dashboardSection').classList.remove('hidden');
+            document.getElementById('workbenchSection').classList.remove('active');
+            document.querySelectorAll('.submenu-item').forEach(item => item.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            closeSidebar();
+        }
+
+        // 显示工作台
+        function showWorkbench() {
+            document.getElementById('dashboardSection').classList.add('hidden');
+            document.getElementById('workbenchSection').classList.add('active');
+            document.querySelectorAll('.submenu-item').forEach(item => item.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            closeSidebar();
+        }
+
+        // 点击菜单项后关闭侧边栏（用于页面跳转链接）
+        function closeSidebarOnNavigate() {
+            closeSidebar();
+        }
+
+        // 为所有侧边栏菜单项添加点击事件监听器
+        document.addEventListener('DOMContentLoaded', function() {
+            const menuItems = document.querySelectorAll('.sidebar-item:not(.has-submenu)');
+            menuItems.forEach(item => {
+                item.addEventListener('click', closeSidebar);
+            });
+        });
+
+        // 切换工作台标签页
+        function switchWorkbenchTab(tab) {
+            document.querySelectorAll('.tab-item').forEach(item => item.classList.remove('active'));
+            document.querySelectorAll('.workbench-stat-card').forEach(card => card.classList.remove('active'));
+            document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+            
+            const taskList = document.getElementById('workbenchTaskList');
+            if (tab === 'todo') {
+                document.querySelector('.workbench-stat-card:first-child').classList.add('active');
+            } else if (tab === 'done') {
+                document.querySelector('.workbench-stat-card:nth-child(2)').classList.add('active');
+            } else if (tab === 'mine') {
+                document.querySelector('.workbench-stat-card:nth-child(3)').classList.add('active');
+            }
+        }
+
+        // 显示审批抽屉
+        function showApprovalDrawer(processId) {
+            document.getElementById('processId').textContent = processId;
+            document.getElementById('approvalOverlay').classList.add('active');
+            document.getElementById('approvalDrawer').classList.add('active');
+        }
+
+        // 关闭审批抽屉
+        function closeApprovalDrawer() {
+            document.getElementById('approvalOverlay').classList.remove('active');
+            document.getElementById('approvalDrawer').classList.remove('active');
+        }
+
+        // 选择审批操作
+        function selectAction(action) {
+            document.querySelectorAll('.action-btn').forEach(btn => btn.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            
+            // 显示会签人员选择或下一审批人
+            if (action === 'approve') {
+                document.getElementById('counterSignGroup').style.display = 'block';
+                document.getElementById('nextApproverGroup').style.display = 'none';
+            } else {
+                document.getElementById('counterSignGroup').style.display = 'none';
+                document.getElementById('nextApproverGroup').style.display = 'none';
+            }
+        }
+
+        // 提交审批
+        function submitApproval() {
+            const activeAction = document.querySelector('.action-btn.active');
+            if (!activeAction) {
+                alert('请选择审批操作');
+                return;
+            }
+            alert('审批提交成功！');
+            closeApprovalDrawer();
+        }
+
+        // 显示通知公告
+        function showNoticeModal() {
+            alert('通知公告功能');
+        }
+
+        // 显示详情模态框
+        function showDetailModal(title, content) {
+            document.getElementById('detailModalTitle').textContent = title;
+            document.getElementById('detailModalBody').innerHTML = content;
+            document.getElementById('detailModalOverlay').classList.add('active');
+        }
+
+        // 关闭详情模态框
+        function closeDetailModal() {
+            document.getElementById('detailModalOverlay').classList.remove('active');
+        }
+
+        // 显示股权变动详情（列表视图）- 优化时间选择器样式
+        function showEquityDetail() {
+            const content = `
+                <div class="date-picker-container">
+                    <div class="date-picker-wrapper">
+                        <span class="date-picker-label">时间范围</span>
+                        <div class="date-input-group">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                            <input type="date" class="date-input" value="2024-01-01">
+                        </div>
+                        <span class="date-separator">至</span>
+                        <div class="date-input-group">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                            <input type="date" class="date-input" value="2024-03-31">
+                        </div>
+                        <button class="date-picker-btn">查询</button>
+                    </div>
+                </div>
+                <div class="task-list">
+                    <div class="task-item" onclick="showEquityItemDetail('DV001', '2024-03-01', '吉林省金融控股集团股份有限公司', '增资', '+500万', '25.00%', '已完成', '20.00%', '本次增资用于补充公司资本金，优化股权结构')">
+                        <div class="task-priority high"></div>
+                        <div class="task-content">
+                            <div class="task-header">
+                                <span class="task-title">吉林省金融控股集团股份有限公司</span>
+                                <span class="task-type equity">增资</span>
+                            </div>
+                            <div class="task-desc">变动数量：+500万股 | 变动后比例：25.00%</div>
+                            <div class="task-meta">
+                                <span>📅 2024-03-01</span>
+                                <span>✓ 已完成</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="task-item" onclick="showEquityItemDetail('DV002', '2024-02-28', '长春市城市发展投资控股（集团）有限公司', '股权转让', '-200万', '15.50%', '审批中', '17.50%', '战略调整，优化投资组合')">
+                        <div class="task-priority medium"></div>
+                        <div class="task-content">
+                            <div class="task-header">
+                                <span class="task-title">长春市城市发展投资控股（集团）有限公司</span>
+                                <span class="task-type shareholder">股权转让</span>
+                            </div>
+                            <div class="task-desc">变动数量：-200万股 | 变动后比例：15.50%</div>
+                            <div class="task-meta">
+                                <span>📅 2024-02-28</span>
+                                <span>⏳ 审批中</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="task-item" onclick="showEquityItemDetail('DV003', '2024-02-25', '吉林敖东药业集团股份有限公司', '增资', '+300万', '12.80%', '待确认', '10.80%', '看好公司发展前景，追加投资')">
+                        <div class="task-priority low"></div>
+                        <div class="task-content">
+                            <div class="task-header">
+                                <span class="task-title">吉林敖东药业集团股份有限公司</span>
+                                <span class="task-type equity">增资</span>
+                            </div>
+                            <div class="task-desc">变动数量：+300万股 | 变动后比例：12.80%</div>
+                            <div class="task-meta">
+                                <span>📅 2024-02-25</span>
+                                <span>⏸ 待确认</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="task-item" onclick="showEquityItemDetail('DV004', '2024-02-20', '吉林省投资集团有限公司', '股权回购', '-150万', '8.20%', '已完成', '10.20%', '公司回购部分股权用于员工激励')">
+                        <div class="task-priority high"></div>
+                        <div class="task-content">
+                            <div class="task-header">
+                                <span class="task-title">吉林省投资集团有限公司</span>
+                                <span class="task-type dividend">股权回购</span>
+                            </div>
+                            <div class="task-desc">变动数量：-150万股 | 变动后比例：8.20%</div>
+                            <div class="task-meta">
+                                <span>📅 2024-02-20</span>
+                                <span>✓ 已完成</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            showDetailModal('股权变动记录', content);
+        }
+
+        // 显示单条股权变动详情
+        function showEquityItemDetail(id, date, shareholder, type, amount, ratio, status, beforeRatio, remark) {
+            const content = `
+                <div style="margin-bottom: 20px;">
+                    <button class="btn-back" onclick="backToEquityList()" style="display: flex; align-items: center; gap: 6px; padding: 8px 16px; border: 1px solid var(--color-grey-200); background: white; border-radius: 6px; cursor: pointer; font-size: 14px; color: var(--color-grey-600);">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="19" y1="12" x2="5" y2="12"></line>
+                            <polyline points="12 19 5 12 12 5"></polyline>
+                        </svg>
+                        返回列表
+                    </button>
+                </div>
+                <div class="form-section">
+                    <h4 class="section-title">变动详情</h4>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">变动编号</label>
+                            <div class="form-value">${id}</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">变动日期</label>
+                            <div class="form-value">${date}</div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group full-width">
+                            <label class="form-label">股东名称</label>
+                            <div class="form-value">${shareholder}</div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">变动类型</label>
+                            <div class="form-value">${type}</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">变动数量</label>
+                            <div class="form-value">${amount}股</div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">变动前持股比例</label>
+                            <div class="form-value">${beforeRatio}</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">变动后持股比例</label>
+                            <div class="form-value">${ratio}</div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">状态</label>
+                            <div class="form-value">${status}</div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group full-width">
+                            <label class="form-label">备注说明</label>
+                            <div class="form-value">${remark}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('detailModalTitle').textContent = '股权变动详情';
+            document.getElementById('detailModalBody').innerHTML = content;
+        }
+
+        // 返回股权变动列表
+        function backToEquityList() {
+            showEquityDetail();
+        }
+
+        // 显示待办事项详情
+        function showTodoDetail(title, desc, meta) {
+            const content = `
+                <div class="form-section">
+                    <h4 class="section-title">事项详情</h4>
+                    <div class="form-row">
+                        <div class="form-group full-width">
+                            <label class="form-label">事项标题</label>
+                            <div class="form-value">${title}</div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group full-width">
+                            <label class="form-label">事项描述</label>
+                            <div class="form-value">${desc}</div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">截止日期</label>
+                            <div class="form-value">${meta}</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">优先级</label>
+                            <div class="form-value">紧急</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            showDetailModal('待办事项详情', content);
+        }
+
+        // 显示全部待办事项
+        function showAllTodos() {
+            const content = `
+                <div class="todo-list">
+                    <div class="todo-item" onclick="closeDetailModal();showTodoDetail('2024年度股东会会议通知', '需要准备2024年度股东会的会议通知，包括会议时间、地点、议程等内容', '2024-03-15')">
+                        <div class="todo-icon">⏰</div>
+                        <div class="todo-content">
+                            <div class="todo-title">2024年度股东会会议通知</div>
+                            <div class="todo-meta">截止日期：2024-03-15 | 优先级：紧急</div>
+                        </div>
+                        <span class="todo-badge">紧急</span>
+                    </div>
+                    <div class="todo-item" onclick="closeDetailModal();showTodoDetail('第一季度分红方案审批', '审核第一季度分红方案，包括分红比例、分红金额、股权登记日等', '2024-03-20')">
+                        <div class="todo-icon">📅</div>
+                        <div class="todo-content">
+                            <div class="todo-title">第一季度分红方案审批</div>
+                            <div class="todo-meta">截止日期：2024-03-20 | 优先级：高</div>
+                        </div>
+                        <span class="todo-badge">待审批</span>
+                    </div>
+                    <div class="todo-item" onclick="closeDetailModal();showTodoDetail('股东信息变更审核', '审核股东信息变更申请，包括法定代表人、注册地址、联系方式等变更', '待审核：3条记录')">
+                        <div class="todo-icon">📋</div>
+                        <div class="todo-content">
+                            <div class="todo-title">股东信息变更审核</div>
+                            <div class="todo-meta">待审核：3条记录 | 优先级：中</div>
+                        </div>
+                        <span class="todo-badge">待处理</span>
+                    </div>
+                    <div class="todo-item" onclick="closeDetailModal();showTodoDetail('月度股权报表提交', '提交本月股权变动报表，包括新增股东、股权变更、分红情况等', '2024-03-05')">
+                        <div class="todo-icon">📊</div>
+                        <div class="todo-content">
+                            <div class="todo-title">月度股权报表提交</div>
+                            <div class="todo-meta">截止日期：2024-03-05 | 优先级：中</div>
+                        </div>
+                        <span class="todo-badge">待处理</span>
+                    </div>
+                    <div class="todo-item" onclick="closeDetailModal();showTodoDetail('董事会决议归档', '将2024年第一次董事会决议归档，包括决议内容、表决结果、会议纪要等', '2024-03-10')">
+                        <div class="todo-icon">📄</div>
+                        <div class="todo-content">
+                            <div class="todo-title">董事会决议归档</div>
+                            <div class="todo-meta">截止日期：2024-03-10 | 优先级：低</div>
+                        </div>
+                        <span class="todo-badge">待归档</span>
+                    </div>
+                </div>
+            `;
+            showDetailModal('全部待办事项', content);
+        }
+    </script>
+</body>
+</html>
