@@ -6,7 +6,7 @@
         <h1 class="login-title">欢迎登录</h1>
       </div>
       
-      <form @submit.prevent="handleLogin">
+      <form @submit.prevent="handleLogin" class="login-form">
         <div class="input-group">
           <label class="input-label" for="username">用户名</label>
           <input 
@@ -106,7 +106,7 @@ const handleLogin = async () => {
   font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
   background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), 
               url('@/assets/images/微信图片_20260407144046_8_52.jpg') no-repeat center bottom;
-  background-size: cover;
+  background-size: contain;
   background-position: center bottom;
   min-height: 100vh;
   display: flex;
@@ -123,7 +123,7 @@ const handleLogin = async () => {
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
   width: 100%;
   max-width: 420px;
-  padding: 40px 30px;
+  padding: 0px 30px;
   position: relative;
   overflow: hidden;
   transform: translateY(-70px);
@@ -151,6 +151,14 @@ const handleLogin = async () => {
   font-weight: 600;
   color: #262626;
   margin: 0 0 8px 0;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  min-height: 300px;
+  padding: 20px 0;
 }
 
 .input-group {

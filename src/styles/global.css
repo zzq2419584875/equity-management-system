@@ -220,17 +220,9 @@ select.form-value:focus {
     bottom: 0;
     background: rgba(0, 0, 0, 0.5);
     z-index: 1000;
-    opacity: 0;
-    visibility: hidden;
-    transition: all 0.3s;
     display: flex;
     align-items: center;
     justify-content: center;
-}
-
-.modal-overlay.active {
-    opacity: 1;
-    visibility: visible;
 }
 
 .modal {

@@ -67,9 +67,26 @@ const routes = [
   },
   {
     path: '/settings',
-    name: 'Settings',
-    component: () => import('@/views/Settings.vue'),
-    meta: { requiresAuth: true }
+    component: () => import('@/views/SettingsLayout.vue'),
+    meta: { requiresAuth: true },
+    children: [
+      {
+        path: '',
+        redirect: '/settings/code-value'
+      },
+      {
+        path: 'code-value',
+        name: 'CodeValueManagement',
+        component: () => import('@/views/CodeValueManagement.vue'),
+        meta: { requiresAuth: true }
+      },
+      {
+        path: 'security',
+        name: 'SecuritySettings',
+        component: () => import('@/views/SecuritySettings.vue'),
+        meta: { requiresAuth: true }
+      }
+    ]
   },
   {
     path: '/permissions',
