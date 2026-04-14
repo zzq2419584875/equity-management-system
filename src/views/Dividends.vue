@@ -158,6 +158,14 @@
           <span class="detail-value">{{ currentDividend?.name }}</span>
         </div>
         <div class="detail-row">
+          <span class="detail-label">所属机构</span>
+          <span class="detail-value">{{ currentDividend?.organization }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">创建人</span>
+          <span class="detail-value">{{ currentDividend?.creator }}</span>
+        </div>
+        <div class="detail-row">
           <span class="detail-label">分红类型</span>
           <span class="detail-value">
             <span class="dividend-type" :class="getTypeClass(currentDividend?.dividendType)">
@@ -225,6 +233,26 @@
       :title="drawerTitle"
       @close="closeAddDrawer"
     >
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">所属机构</label>
+          <input
+            v-model="dividendForm.organization"
+            type="text"
+            class="form-input form-input-readonly"
+            readonly
+          />
+        </div>
+        <div class="form-group">
+          <label class="form-label">创建人</label>
+          <input
+            v-model="dividendForm.creator"
+            type="text"
+            class="form-input form-input-readonly"
+            readonly
+          />
+        </div>
+      </div>
       <div class="form-group">
         <label class="form-label">方案名称</label>
         <input
@@ -364,6 +392,8 @@ const selectedYear = ref(new Date())
 
 const dividendForm = ref({
   name: '',
+  organization: '',
+  creator: '',
   dividendType: '现金分红',
   perShare: '',
   totalAmount: '',
@@ -379,6 +409,8 @@ const calculateData = ref({
 
 const tableColumns = ref([
   { key: 'name', label: '方案名称' },
+  { key: 'organization', label: '所属机构' },
+  { key: 'creator', label: '创建人' },
   { key: 'dividendType', label: '分红类型' },
   { key: 'perShare', label: '每股分红' },
   { key: 'totalAmount', label: '分红总额' },
@@ -391,6 +423,8 @@ const dividendData = ref([
   {
     id: 1,
     name: '2023年度分红方案',
+    organization: '吉林银行',
+    creator: '张三',
     dividendType: '现金分红',
     perShare: 0.35,
     totalAmount: 17500,
@@ -400,6 +434,8 @@ const dividendData = ref([
   {
     id: 2,
     name: '2023年度中期分红方案',
+    organization: '吉林银行',
+    creator: '李四',
     dividendType: '现金分红',
     perShare: 0.15,
     totalAmount: 7500,
@@ -409,6 +445,8 @@ const dividendData = ref([
   {
     id: 3,
     name: '2024年度分红预案',
+    organization: '吉林银行',
+    creator: '张三',
     dividendType: '现金分红',
     perShare: 0.40,
     totalAmount: 20000,
@@ -467,6 +505,8 @@ const openAddDrawer = () => {
   drawerTitle.value = '新增分红方案'
   dividendForm.value = {
     name: '',
+    organization: '吉林银行',
+    creator: '张三',
     dividendType: '现金分红',
     perShare: '',
     totalAmount: '',
@@ -482,6 +522,8 @@ const openEditDrawer = (dividend) => {
   currentDividend.value = dividend
   dividendForm.value = {
     name: dividend.name,
+    organization: dividend.organization || '',
+    creator: dividend.creator || '',
     dividendType: dividend.dividendType,
     perShare: dividend.perShare,
     totalAmount: dividend.totalAmount,
@@ -893,6 +935,12 @@ const editFromDetail = () => {
 .form-textarea:focus {
   outline: none;
   border-color: var(--jlbank-red);
+}
+
+.form-input-readonly {
+  background-color: var(--color-grey-100);
+  color: var(--color-grey-600);
+  cursor: not-allowed;
 }
 
 .form-row {

@@ -196,35 +196,39 @@
           </div>
 
           <div class="filter-bar">
-            <div class="filter-group">
-              <span class="filter-label">日期范围：</span>
-              <DatePicker v-model="startDate" placeholder="开始日期" />
-              <span>至</span>
-              <DatePicker v-model="endDate" placeholder="结束日期" />
+            <div class="filter-row">
+              <div class="filter-group">
+                <span class="filter-label">日期范围：</span>
+                <DatePicker v-model="startDate" placeholder="开始日期" />
+                <span>至</span>
+                <DatePicker v-model="endDate" placeholder="结束日期" />
+              </div>
             </div>
-            <div class="filter-group">
-              <span class="filter-label">股东类型：</span>
-              <select class="filter-select" v-model="shareholderTypeFilter">
-                <option value="">全部</option>
-                <option value="自然人">自然人</option>
-                <option value="非自然人">非自然人</option>
-              </select>
-            </div>
-            <div class="filter-group">
-              <span class="filter-label">流程状态：</span>
-              <select class="filter-select" v-model="statusFilter">
-                <option value="">全部</option>
-                <option value="已完成">已完成</option>
-                <option value="审批中">审批中</option>
-                <option value="待处理">待处理</option>
-              </select>
-            </div>
-            <div class="search-box">
-              <input
-                type="text"
-                placeholder="搜索股东名称"
-                v-model="changeSearch"
-              />
+            <div class="filter-row">
+              <div class="filter-group">
+                <span class="filter-label">股东类型：</span>
+                <select class="filter-select" v-model="shareholderTypeFilter">
+                  <option value="">全部</option>
+                  <option value="自然人">自然人</option>
+                  <option value="非自然人">非自然人</option>
+                </select>
+              </div>
+              <div class="filter-group">
+                <span class="filter-label">流程状态：</span>
+                <select class="filter-select" v-model="statusFilter">
+                  <option value="">全部</option>
+                  <option value="已完成">已完成</option>
+                  <option value="审批中">审批中</option>
+                  <option value="待处理">待处理</option>
+                </select>
+              </div>
+              <div class="search-box">
+                <input
+                  type="text"
+                  placeholder="搜索股东名称"
+                  v-model="changeSearch"
+                />
+              </div>
             </div>
           </div>
 
@@ -294,16 +298,15 @@
         <div class="form-row">
           <div class="form-group">
             <label class="form-label">股东名称 <span class="required">*</span></label>
-            <select class="form-select" v-model="selectedShareholder" @change="autoFillShareholder">
-              <option value="">请选择股东</option>
-              <option
-                v-for="sh in shareholderOptions"
-                :key="sh.value"
-                :value="sh.value"
-              >
-                {{ sh.label }}
-              </option>
-            </select>
+            <input
+              type="text"
+              class="form-input"
+              :value="selectedShareholderData ? selectedShareholderData.label : ''"
+              placeholder="点击选择股东"
+              readonly
+              @click="openShareholderSelector"
+              style="cursor: pointer;"
+            />
           </div>
           <div class="form-group">
             <label class="form-label">变动类型 <span class="required">*</span></label>
@@ -524,6 +527,13 @@
         <button class="btn btn-primary" @click="exportDetail">导出</button>
       </template>
     </Modal>
+
+    <ShareholderSelector
+      :is-open="shareholderSelectorOpen"
+      :shareholders="shareholderOptions"
+      @close="shareholderSelectorOpen = false"
+      @select="handleShareholderSelect"
+    />
   </div>
 </template>
 
@@ -535,6 +545,7 @@ import DataTable from '@/components/DataTable.vue'
 import Modal from '@/components/Modal.vue'
 import DatePicker from '@/components/DatePicker.vue'
 import StatCard from '@/components/StatCard.vue'
+import ShareholderSelector from '@/components/ShareholderSelector.vue'
 
 const sidebarOpen = ref(false)
 const activeTab = ref('detail-list')
@@ -554,6 +565,7 @@ const shareholderTypeFilter = ref('')
 const statusFilter = ref('')
 
 const selectedShareholder = ref('')
+const selectedShareholderData = ref(null)
 const changeType = ref('')
 const originalShares = ref('')
 const originalRatio = ref('')
@@ -561,13 +573,15 @@ const changeAmount = ref('')
 const newShares = ref('')
 const remarks = ref('')
 const uploadedFiles = ref([])
+const shareholderSelectorOpen = ref(false)
 
 const shareholderOptions = ref([
-  { value: 'jlkg', label: '吉林省金融控股集团股份有限公司', shares: 12000, ratio: 24.00 },
-  { value: 'cccf', label: '长春市城市发展投资控股（集团）有限公司', shares: 8000, ratio: 16.00 },
-  { value: 'jlad', label: '吉林敖东药业集团股份有限公司', shares: 6400, ratio: 12.80 },
-  { value: 'zmh', label: '张明华', shares: 120, ratio: 2.40 },
-  { value: 'ljg', label: '李建国', shares: 80, ratio: 1.60 }
+  { value: 'jlkg', label: '吉林省金融控股集团股份有限公司', shares: 12000, ratio: 24.00, type: 'non-individual' },
+  { value: 'cccf', label: '长春市城市发展投资控股（集团）有限公司', shares: 8000, ratio: 16.00, type: 'non-individual' },
+  { value: 'jlad', label: '吉林敖东药业集团股份有限公司', shares: 6400, ratio: 12.80, type: 'non-individual' },
+  { value: 'zmh', label: '张明华', shares: 120, ratio: 2.40, type: 'individual' },
+  { value: 'ljg', label: '李建国', shares: 80, ratio: 1.60, type: 'individual' },
+  { value: 'virtual', label: '失联自然人股权归集（虚拟股东）', shares: 150, ratio: 3.00, type: 'virtual' }
 ])
 
 const nonIndividualColumns = ref([
@@ -734,6 +748,7 @@ const openInitiateModal = () => {
 const closeInitiateModal = () => {
   initiateModalOpen.value = false
   selectedShareholder.value = ''
+  selectedShareholderData.value = null
   changeType.value = ''
   originalShares.value = ''
   originalRatio.value = ''
@@ -741,6 +756,19 @@ const closeInitiateModal = () => {
   newShares.value = ''
   remarks.value = ''
   uploadedFiles.value = []
+}
+
+const openShareholderSelector = () => {
+  shareholderSelectorOpen.value = true
+}
+
+const handleShareholderSelect = (shareholder) => {
+  selectedShareholder.value = shareholder.value
+  selectedShareholderData.value = shareholder
+  originalShares.value = formatNumber(shareholder.shares)
+  originalRatio.value = shareholder.ratio + '%'
+  newShares.value = ''
+  changeAmount.value = ''
 }
 
 const autoFillShareholder = () => {
@@ -978,9 +1006,15 @@ const exportDetail = () => {
   border-radius: 12px;
   margin-bottom: 20px;
   display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: var(--shadow-sm);
+}
+
+.filter-row {
+  display: flex;
   gap: 16px;
   align-items: center;
-  box-shadow: var(--shadow-sm);
   flex-wrap: wrap;
 }
 
@@ -993,6 +1027,7 @@ const exportDetail = () => {
 .filter-label {
   font-size: 14px;
   color: var(--color-grey-600);
+  white-space: nowrap;
 }
 
 .filter-select {

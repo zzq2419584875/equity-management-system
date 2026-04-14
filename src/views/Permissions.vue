@@ -286,13 +286,15 @@
           <div class="filter-bar">
             <div class="filter-group">
               <span class="filter-label">用户：</span>
-              <select class="filter-select" v-model="institutionForm.user">
-                <option value="">全部用户</option>
-                <option value="zhangjl">张经理 (zhangjl)</option>
-                <option value="liwei">李伟 (liwei)</option>
-                <option value="chenhao">陈浩 (chenhao)</option>
-                <option value="wangfang">王芳 (wangfang)</option>
-              </select>
+              <input
+                type="text"
+                class="filter-select user-select-input"
+                :value="selectedUserDisplay"
+                placeholder="点击选择用户"
+                readonly
+                @click="openUserSelector"
+                style="cursor: pointer;"
+              />
             </div>
             <div class="filter-group">
               <span class="filter-label">查询权限机构：</span>
@@ -1015,6 +1017,13 @@
         <button class="btn btn-danger" @click="confirmDeleteInstitution">确认删除</button>
       </template>
     </Modal>
+
+    <UserSelector
+      :is-open="userSelectorOpen"
+      :users="users"
+      @close="userSelectorOpen = false"
+      @select="handleUserSelect"
+    />
   </div>
 </template>
 
@@ -1027,6 +1036,7 @@ import DataTable from '@/components/DataTable.vue'
 import Modal from '@/components/Modal.vue'
 import Transfer from '@/components/Transfer.vue'
 import DatePicker from '@/components/DatePicker.vue'
+import UserSelector from '@/components/UserSelector.vue'
 
 const sidebarOpen = ref(false)
 const activeTab = ref('user')
@@ -1054,6 +1064,23 @@ const institutionForm = ref({
   institution: '',
   menuPermissions: []
 })
+
+const userSelectorOpen = ref(false)
+const selectedUser = ref(null)
+
+const selectedUserDisplay = computed(() => {
+  if (!selectedUser.value) return ''
+  return `${selectedUser.value.name} (${selectedUser.value.username})`
+})
+
+const openUserSelector = () => {
+  userSelectorOpen.value = true
+}
+
+const handleUserSelect = (user) => {
+  selectedUser.value = user
+  institutionForm.value.user = user.username
+}
 
 const menuItems = [
   { key: 'shareholder', label: '股东管理', operations: ['查看', '新增', '编辑', '删除', '导出'] },
@@ -2067,6 +2094,24 @@ const editFromDetail = () => {
 }
 
 .filter-select:focus {
+  outline: none;
+  border-color: var(--jlbank-red);
+  box-shadow: 0 0 0 3px rgba(196, 30, 58, 0.1);
+}
+
+.user-select-input {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+  background-position: right 8px center;
+  background-repeat: no-repeat;
+  background-size: 16px 16px;
+}
+
+.user-select-input:hover {
+  border-color: var(--color-grey-300);
+}
+
+.user-select-input:focus {
   outline: none;
   border-color: var(--jlbank-red);
   box-shadow: 0 0 0 3px rgba(196, 30, 58, 0.1);

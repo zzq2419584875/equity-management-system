@@ -120,7 +120,7 @@ const handleLogin = async () => {
   background: rgba(255, 255, 255, 0.85);
   backdrop-filter: blur(10px);
   border-radius: 8px;
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3), 0 8px 20px rgba(0, 0, 0, 0.2);
   width: 100%;
   max-width: 420px;
   padding: 0px 30px;
@@ -157,8 +157,8 @@ const handleLogin = async () => {
   display: flex;
   flex-direction: column;
   justify-content: space-evenly;
-  min-height: 300px;
-  padding: 20px 0;
+  min-height: 240px;
+  padding: 10px 0;
 }
 
 .input-group {
